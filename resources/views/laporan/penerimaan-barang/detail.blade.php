@@ -43,17 +43,17 @@
                     </thead>
                     <tbody>
                         @foreach ($data->items as $index => $item)
-                        <tr>
-                            <td class="text-center" style="width:50px">{{ $index + 1 }}</td>
-                            <td>{{ $item->nama_produk }}</td>
-                            <td>{{ number_format($item->qty) }} <small>pcs</small></td>
-                            <td>Rp. {{ number_format($item->harga_beli) }}</td>
-                            <td>Rp. {{ number_format($item->sub_total) }}</td>
-                        </tr>
+                            <tr>
+                                <td class="text-center" style="width:50px">{{ $index + 1 }}</td>
+                                <td>{{ $item->nama_produk }}</td>
+                                <td>{{ number_format($item->qty) }} <small>pcs</small></td>
+                                <td>Rp. {{ number_format($item->harga_beli, 2, ',', '.') }}</td>
+                                <td>Rp. {{ number_format($item->sub_total, 2, ',', '.') }}</td>
+                            </tr>
                         @endforeach
                         <tr>
                             <td colspan="4" class="text-bold text-right">Total Pembelian</td>
-                            <td class="text-bold">Rp.{{ number_format($data->total) }}</td>
+                            <td class="text-bold">Rp.{{ number_format($data->total, 2, ',', '.') }}</td>
                         </tr>
                     </tbody>
                 </table>

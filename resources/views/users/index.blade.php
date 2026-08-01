@@ -1,10 +1,10 @@
 @extends('layouts.app')
-@section('content_title', 'Data Users')
+@section('content_title', 'Data Petugas')
 @section('content')
 
     <div class="card">
         <div class="p-2 d-flex justify-content-between border-bottom">
-            <h4 class="h4">Data Users</h4>
+            <h4 class="h4">Data Petugas</h4>
             <div>
                 <x-user.form-user />
             </div>
@@ -16,7 +16,7 @@
                     <tr>
                         <th>No</th>
                         <th>Email</th>
-                        <th>Nama User</th>
+                        <th>Nama Petugas</th>
                         <th>Role</th>
                         <th>Opsi</th>
                     </tr>

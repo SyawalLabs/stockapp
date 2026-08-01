@@ -1,12 +1,12 @@
 @extends('layouts.app')
-@section('content_title', 'Penerimaan Barang')
+@section('content_title', 'Barang Masuk')
 @section('content')
     <div class="card">
         <form action="{{ route('penerimaan-barang.store') }}" method="POST" id="form-penerimaan-barang">
             @csrf
             <div class="" id="data-hidden"></div>
             <div class="d-flex align-items-center justify-content-between p-3 border-bottom">
-                <h4 class="h5">Penerimaan Barang</h4>
+                <h4 class="h5">Barang Masuk</h4>
                 <div>
                     <button type="submit" class="btn btn-primary">Simpan</button>
                 </div>
@@ -33,7 +33,7 @@
                 <div class="d-flex">
                     {{-- Produk --}}
                     <div class="w-100">
-                        <label for="">Produk</label>
+                        <label for="">Barang</label>
                         <select name="select2" id="select2" class="form-control"></select>
                     </div>
 
@@ -52,7 +52,8 @@
                     {{-- Harga Beli --}}
                     <div>
                         <label for="">Harga Beli</label>
-                        <input type="number" id="harga_beli" class="form-control mx-1" style="width: 300px" min="1">
+                        <input type="text" id="harga_beli" class="form-control rupiah-input mx-1" style="width: 300px"
+                            placeholder="Rp. 0,00">
                     </div>
 
                     {{--  --}}
@@ -69,7 +70,7 @@
             <table class="table table-sm table-striped table-bordered" id="table-produk">
                 <thead>
                     <tr>
-                        <th>Nama Produk</th>
+                        <th>Nama Barang</th>
                         <th>Quantity</th>
                         <th>Harga Beli</th>
                         <th>Sub Total</th>
@@ -134,13 +135,21 @@
 
             $("#btn-add").on("click", function() {
                 const selectedId = $("#select2").val();
-                const qty = $("#qty").val();
-                const currentStok = $("#current_stok").val();
-                const hargaBeli = $("#harga_beli").val();
-                const subTotal = parseInt(qty) * parseInt(hargaBeli);
+                // PENTING: .val() mengembalikan string. Gunakan parseInt() agar
+                // perhitungan qty benar secara numerik.
+                const qty = parseInt($("#qty").val()) || 0;
+                const currentStok = parseInt($("#current_stok").val()) || 0;
+                const hargaBeli = parseRupiah($("#harga_beli").val());
+                const subTotal = qty * hargaBeli;
 
                 if (!selectedId || !qty) {
                     alert('Harap pilih produk dan tentukan jumlahnya');
+                    return;
+                }
+
+                // Quantity minimal 1
+                if (qty < 1) {
+                    alert('Quantity tidak boleh kurang dari 1');
                     return;
                 }
 
@@ -158,6 +167,9 @@
                         let currentQty = parseInt($(this).find("td:eq(1)").text());
                         let newQty = currentQty + parseInt(qty);
                         $(this).find("td:eq(1)").text(newQty);
+                        let currentSubTotal = parseRupiah($(this).find("td:eq(3)").text());
+                        $(this).find("td:eq(3)").text("Rp. " + formatRupiah(currentSubTotal +
+                            subTotal));
                         exist = true;
                         return false;
                     }
@@ -168,8 +180,8 @@
                 <tr data-id="${produk.id}">
                     <td>${produk.nama_produk}</td>
                     <td>${qty}</td>
-                    <td>${hargaBeli}</td>
-                    <td>${subTotal}</td>
+                    <td>Rp. ${formatRupiah(hargaBeli)}</td>
+                    <td>Rp. ${formatRupiah(subTotal)}</td>
                     <td>
                         <button class="btn btn-danger btn-sm btn-remove">
                             <i class="fas fa-trash"></i>
@@ -183,6 +195,7 @@
                 $("#select2").val(null).trigger("change");
                 $("#qty").val(null);
                 $("#current_stok").val(null);
+                $("#harga_beli").val(null);
             });
 
             $("#table-produk").on("click", ".btn-remove", function() {
@@ -196,8 +209,8 @@
                     const namaProduk = $(row).find("td:eq(0)").text();
                     const qty = $(row).find("td:eq(1)").text();
                     const produkId = $(row).data("id");
-                    const hargaBeli = $(row).find("td:eq(2)").text();
-                    const subTotal = $(row).find("td:eq(3)").text();
+                    const hargaBeli = parseRupiah($(row).find("td:eq(2)").text());
+                    const subTotal = parseRupiah($(row).find("td:eq(3)").text());
 
                     const inputProduk =
                         `<input type="hidden" name="produk[${index}][nama_produk]" value="${namaProduk}" />`;

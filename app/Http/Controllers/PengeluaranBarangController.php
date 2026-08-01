@@ -24,6 +24,25 @@ class PengeluaranBarangController extends Controller
             return redirect()->back();
         }
 
+        // Normalisasi nilai uang berformat Rupiah ("Rp. 50.000,00") menjadi angka murni
+        if ($request->has('bayar')) {
+            $request->merge(['bayar' => $this->parseRupiah($request->bayar)]);
+        }
+
+        // Normalisasi harga & sub_total pada item produk
+        if ($request->has('produk')) {
+            $produkNormalized = collect($request->produk)->map(function ($item) {
+                if (isset($item['harga_jual'])) {
+                    $item['harga_jual'] = $this->parseRupiah($item['harga_jual']);
+                }
+                if (isset($item['sub_total'])) {
+                    $item['sub_total'] = $this->parseRupiah($item['sub_total']);
+                }
+                return $item;
+            })->toArray();
+            $request->merge(['produk' => $produkNormalized]);
+        }
+
         $request->validate([
             'produk' => 'required|array|min:1',
             'bayar' => 'required|numeric|min:1',
@@ -35,6 +54,35 @@ class PengeluaranBarangController extends Controller
         ]);
 
         $produk = collect($request->produk);
+
+        // Gabungkan qty per produk (antisipasi duplikat) & validasi stok
+        $qtyPerProduk = $produk->groupBy('produk_id')->map(function ($items) {
+            return $items->sum(function ($item) {
+                return intval($item['qty'] ?? 0);
+            });
+        });
+
+        foreach ($qtyPerProduk as $produkId => $totalQty) {
+            $product = Product::find($produkId);
+
+            if (!$product) {
+                toast()->error('Produk tidak ditemukan');
+                return redirect()->back();
+            }
+
+            // Quantity minimal 1
+            if ($totalQty < 1) {
+                toast()->error('Quantity tidak boleh kurang dari 1');
+                return redirect()->back();
+            }
+
+            // Stok tidak boleh minus
+            if ($totalQty > $product->stok) {
+                toast()->error('Stok ' . $product->nama_produk . ' tidak mencukupi');
+                return redirect()->back();
+            }
+        }
+
         $bayar = $request->bayar;
         $total = $produk->sum('sub_total');
         $kembalian = intval($bayar) - intval($total);
@@ -66,23 +114,28 @@ class PengeluaranBarangController extends Controller
                 'sub_total' => $item['sub_total'],
             ]);
 
-            Product::where('id' ,$item['produk_id'])->decrement('stok', $item['qty']);
+            // Kurangi stok, pastikan tidak pernah minus (minimal 0)
+            Product::where('id', $item['produk_id'])
+                ->where('stok', '>=', intval($item['qty']))
+                ->decrement('stok', intval($item['qty']));
         }
 
         toast()->success('Transaksi Tersimpan');
         return redirect()->route('pengeluaran-barang.index');
     }
 
-    public function laporan(){
-        $data = PengeluaranBarang::orderBy('created_at','desc')->get()->map(function($item){
+    public function laporan()
+    {
+        $data = PengeluaranBarang::orderBy('created_at', 'desc')->get()->map(function ($item) {
             $item->tanggal_transaksi = Carbon::parse($item->created_at)->locale('id')->translatedFormat('l, d F Y');
             return $item;
         });
 
-        return view('pengeluaran-barang.laporan',compact('data'));
+        return view('pengeluaran-barang.laporan', compact('data'));
     }
 
-    public function detailLaporan(String $nomor_pengeluaran){
+    public function detailLaporan(String $nomor_pengeluaran)
+    {
         $data = PengeluaranBarang::with('items')->where('nomor_pengeluaran', $nomor_pengeluaran)->first();
         $data->total_harga = $data->items->sum('sub_total');
         $data->tanggal_transaksi = Carbon::parse($data->created_at)->locale('id')->translatedFormat('l, d F Y');

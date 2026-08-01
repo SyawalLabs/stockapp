@@ -12,74 +12,78 @@ class Aside extends Component
      * Create a new component instance.
      */
     public $routes;
+
     public function __construct()
     {
         $this->routes = [
             // Single Data
             [
-                "label"            => "Dashboard",
-                "icon"             => "fas fa-laptop",
-                "route_name"       => "dashboard",
-                "route_active"     => "dashboard",
-                "is_dropdown"      => false
-            ],
-            [
-                "label"            => "Data Users",
-                "icon"             => "fas fa-users",
-                "route_name"       => "users.index",
-                "route_active"     => "users.*",
-                "is_dropdown"      => false
+                "label"        => "Dashboard",
+                "icon"         => "fas fa-laptop",
+                "route_name"   => "dashboard",
+                "route_active" => "dashboard",
             ],
 
             [
-                "label"            => "Master Data",
-                "icon"             => "fas fa-database",
-                "route_active"     => "master-data.*",
-                "is_dropdown" => true,
-                "dropdown" => [
-                    [
-                        "label" => "Kategori",
-                        "route_active" => "master-data.kategori.*",
-                        "route_name" => "master-data.kategori.index",
-                    ],
-                    [
-                        "label" => "Produk",
-                        "route_active" => "master-data.product.*",
-                        "route_name" => "master-data.product.index",
-                    ],
-                ]
+                "label"        => "Data Petugas",
+                "icon"         => "fas fa-user-friends",
+                "route_name"   => "users.index",
+                "route_active" => "users.*",
             ],
+
+            // Master Data
             [
-                "label"            => "Penerimaan Barang",
-                "icon"             => "fas fa-truck-loading",
-                "route_name"       => "penerimaan-barang.index",
-                "route_active"     => "penerimaan-barang.*",
-                "is_dropdown"      => false
+                "type"  => "header",
+                "label" => "MASTER DATA",
             ],
+
             [
-                "label"            => "Pengeluaran Barang",
-                "icon"             => "fas fa-truck-moving",
-                "route_name"       => "pengeluaran-barang.index",
-                "route_active"     => "pengeluaran-barang.*",
-                "is_dropdown"      => false
+                "label"        => "Kategori",
+                "icon"         => "fas fa-tags",
+                "route_name"   => "master-data.kategori.index",
+                "route_active" => "master-data.kategori.*",
             ],
+
             [
-                "label"            => "Laporan",
-                "icon"             => "fas fa-file-alt",
-                "route_active"     => "laporan.*",
-                "is_dropdown" => true,
-                "dropdown" => [
-                    [
-                        "label" => "Penerimaan Barang",
-                        "route_active" => "laporan.penerimaan-barang.*",
-                        "route_name" => "laporan.penerimaan-barang.laporan",
-                    ],
-                    [
-                        "label" => "Pengeluaran Barang (Transaksi)",
-                        "route_active" => "laporan.pengeluaran-barang.*",
-                        "route_name" => "laporan.pengeluaran-barang.laporan",
-                    ],
-                ]
+                "label"        => "Barang",
+                "icon"         => "fas fa-box-open",
+                "route_name"   => "master-data.product.index",
+                "route_active" => "master-data.product.*",
+            ],
+
+            // Transaksi
+            [
+                "label"        => "Barang Masuk",
+                "icon"         => "fas fa-dolly",
+                "route_name"   => "penerimaan-barang.index",
+                "route_active" => "penerimaan-barang.*",
+            ],
+
+            [
+                "label"        => "Barang Keluar",
+                "icon"         => "fas fa-shipping-fast",
+                "route_name"   => "pengeluaran-barang.index",
+                "route_active" => "pengeluaran-barang.*",
+            ],
+
+            // Laporan
+            [
+                "type"  => "header",
+                "label" => "LAPORAN",
+            ],
+
+            [
+                "label"        => "Barang Masuk",
+                "icon"         => "fas fa-file-import",
+                "route_name"   => "laporan.penerimaan-barang.laporan",
+                "route_active" => "laporan.penerimaan-barang.*",
+            ],
+
+            [
+                "label"        => "Barang Keluar",
+                "icon"         => "fas fa-file-export",
+                "route_name"   => "laporan.pengeluaran-barang.laporan",
+                "route_active" => "laporan.pengeluaran-barang.*",
             ],
         ];
     }
@@ -92,3 +96,4 @@ class Aside extends Component
         return view('components.admin.aside');
     }
 }
+

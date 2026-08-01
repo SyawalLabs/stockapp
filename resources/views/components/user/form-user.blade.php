@@ -4,7 +4,7 @@
         @if ($id)
             <i class="fas fa-edit"></i>
         @else
-            User Baru
+            <i class="fas fa-user-plus"></i> Petugas Baru
         @endif
     </button>
 
@@ -15,7 +15,7 @@
             <div class="modal-dialog">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h4 class="modal-title">{{ $id ? 'Form Edit User' : 'Form User Baru' }}</h4>
+                        <h4 class="modal-title">{{ $id ? 'Form Edit Petugas' : 'Form Petugas Baru' }}</h4>
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                             <span aria-hidden="true">&times;</span>
                         </button>

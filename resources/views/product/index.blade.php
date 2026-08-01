@@ -1,10 +1,10 @@
 @extends('layouts.app')
-@section('content_title', 'Data Produk')
+@section('content_title', 'Data Barang')
 @section('content')
 
     <div class="card">
         <div class="p-2 d-flex justify-content-between border-bottom">
-            <h4 class="h4">Data Produk</h4>
+            <h4 class="h4">Data Barang</h4>
             <div class="d-flex gap-4">
                 <div class="me-2">
                     <x-product.form-product />
@@ -25,7 +25,7 @@
                     <tr>
                         <th>NO</th>
                         <th>SKU</th>
-                        <th>Nama Produk</th>
+                        <th>Nama Barang</th>
                         <th>Harga Jual</th>
                         <th>Harga beli</th>
                         <th>Stok</th>
@@ -39,8 +39,8 @@
                             <td>{{ $index + 1 }}</td>
                             <td>{{ $product->sku }}</td>
                             <td>{{ $product->nama_produk }}</td>
-                            <td>Rp. {{ number_format($product->harga_jual) }}</td>
-                            <td>Rp. {{ number_format($product->harga_beli_pokok) }}</td>
+                            <td>Rp. {{ number_format($product->harga_jual, 2, ',', '.') }}</td>
+                            <td>Rp. {{ number_format($product->harga_beli_pokok, 2, ',', '.') }}</td>
                             <td>{{ number_format($product->stok) }}</td>
                             <td class="text-center">
                                 <span class="badge {{ $product->is_active ? 'badge-success' : 'badge-danger' }} fw-bold">

@@ -26,7 +26,8 @@
                     {{-- Harga --}}
                     <div>
                         <label for="">Harga</label>
-                        <input type="number" id="harga_jual" class="form-control mx-1" style="width: 100px" readonly>
+                        <input type="text" id="harga_jual" class="form-control mx-1" style="width: 150px" readonly
+                            placeholder="Rp. 0,00">
                     </div>
 
                     {{-- Quantity --}}
@@ -52,6 +53,7 @@
                             <tr>
                                 <th>Nama Produk</th>
                                 <th>Quantity</th>
+                                <th>Harga</th>
                                 <th>Sub Total</th>
                                 <th>Opsi</th>
                             </tr>
@@ -68,15 +70,16 @@
                 <div class="card-body">
                     <div class="">
                         <label for="">Total</label>
-                        <input type="number" id="total" class="form-control" readonly>
+                        <input type="text" id="total" class="form-control" readonly placeholder="Rp. 0,00">
                     </div>
                     <div class="">
                         <label for="">Kembalian</label>
-                        <input type="number" id="kembalian" class="form-control" readonly>
+                        <input type="text" id="kembalian" class="form-control" readonly placeholder="Rp. 0,00">
                     </div>
                     <div class="">
                         <label for="">Jumlah Bayar</label>
-                        <input type="number" name="bayar" id="bayar" class="form-control" min="1">
+                        <input type="text" name="bayar" id="bayar" class="form-control rupiah-input"
+                            placeholder="Rp. 0,00">
                     </div>
                     {{-- Tombol Simpan --}}
                     <div>
@@ -97,11 +100,11 @@
                 let total = 0
 
                 $("#table-produk tbody tr").each(function() {
-                    const subTotal = parseInt($(this).find('td:eq(3)').text()) || 0;
+                    const subTotal = parseRupiah($(this).find('td:eq(3)').text()) || 0;
                     total += subTotal;
                 });
 
-                $("#total").val(total);
+                $("#total").val("Rp. " + formatRupiah(total));
             }
 
             $("#select2").select2({
@@ -155,20 +158,28 @@
                     },
                     dataType: "json",
                     success: function(response) {
-                        $("#harga_jual").val(response);
+                        $("#harga_jual").val("Rp. " + formatRupiah(response));
                     }
                 });
             });
 
             $("#btn-add").on("click", function() {
                 const selectedId = $("#select2").val();
-                const qty = $("#qty").val();
-                const currentStok = $("#current_stok").val();
-                const hargaJual = $("#harga_jual").val();
-                const subTotal = parseInt(qty) * parseInt(hargaJual);
+                // PENTING: .val() mengembalikan string. Gunakan parseInt() agar
+                // perbandingan qty vs stok benar secara numerik (bukan string).
+                const qty = parseInt($("#qty").val()) || 0;
+                const currentStok = parseInt($("#current_stok").val()) || 0;
+                const hargaJual = parseRupiah($("#harga_jual").val());
+                const subTotal = qty * hargaJual;
 
                 if (!selectedId || !qty) {
                     alert('Harap pilih produk dan tentukan jumlahnya');
+                    return;
+                }
+
+                // Quantity minimal 1
+                if (qty < 1) {
+                    alert('Quantity tidak boleh kurang dari 1');
                     return;
                 }
 
@@ -184,8 +195,18 @@
                     const rowProduk = $(this).find("td:first").text();
                     if (rowProduk === produk.nama_produk) {
                         let currentQty = parseInt($(this).find("td:eq(1)").text());
-                        let newQty = currentQty + parseInt(qty);
+                        let newQty = currentQty + qty;
+
+                        // Validasi total qty gabungan terhadap stok tersedia
+                        if (newQty > currentStok) {
+                            alert('Jumlah barang tidak tersedia');
+                            return false;
+                        }
+
                         $(this).find("td:eq(1)").text(newQty);
+                        let currentSubTotal = parseRupiah($(this).find("td:eq(3)").text());
+                        $(this).find("td:eq(3)").text("Rp. " + formatRupiah(currentSubTotal +
+                            subTotal));
                         exist = true;
                         return false;
                     }
@@ -196,8 +217,8 @@
                 <tr data-id="${produk.id}">
                     <td>${produk.nama_produk}</td>
                     <td>${qty}</td>
-                    <td>${hargaJual}</td>
-                    <td>${subTotal}</td>
+                    <td>Rp. ${formatRupiah(hargaJual)}</td>
+                    <td>Rp. ${formatRupiah(subTotal)}</td>
                     <td>
                         <button class="btn btn-danger btn-sm btn-remove">
                             <i class="fas fa-trash"></i>
@@ -227,8 +248,8 @@
                     const namaProduk = $(row).find("td:eq(0)").text();
                     const qty = $(row).find("td:eq(1)").text();
                     const produkId = $(row).data("id");
-                    const hargaJual = $(row).find("td:eq(2)").text();
-                    const subTotal = $(row).find("td:eq(3)").text();
+                    const hargaJual = parseRupiah($(row).find("td:eq(2)").text());
+                    const subTotal = parseRupiah($(row).find("td:eq(3)").text());
 
                     const inputProduk =
                         `<input type="hidden" name="produk[${index}][nama_produk]" value="${namaProduk}" />`;
@@ -244,14 +265,15 @@
                     $("#data-hidden").append(inputProduk).append(inputQty).append(inputProdukId)
                         .append(inputSubTotal).append(inputhargaJual);
                 });
+
             });
 
             $("#bayar").on("input", function() {
-                const total = parseInt($("#total").val()) || 0;
-                const bayar = parseInt($(this).val()) || 0;
+                const total = parseRupiah($("#total").val()) || 0;
+                const bayar = parseRupiah($(this).val()) || 0;
                 const kembalian = bayar - total;
 
-                $("#kembalian").val(kembalian > 0 ? kembalian : 0);
+                $("#kembalian").val("Rp. " + formatRupiah(kembalian > 0 ? kembalian : 0));
             });
 
         });

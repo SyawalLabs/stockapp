@@ -27,7 +27,7 @@ class DashboardController extends Controller
             ->whereYear('created_at', $tahunIni)
             ->sum('total_harga');
 
-        $totalPendapatan = "Rp." . number_format($totalPendapatan);
+        $totalPendapatan = "Rp." . number_format($totalPendapatan, 2, ',', '.');
 
         $latestOrder = PengeluaranBarang::latest()->take(5)->get()->map(function ($item) {
             $item->tanggal_transaksi = Carbon::parse($item->created_at)->locale('id')->translatedFormat('l, d-m-Y');

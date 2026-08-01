@@ -55,7 +55,7 @@
                                     <td>{{ $item->tanggal_transaksi }}</td>
                                     <td>{{ $item->nomor_pengeluaran }}</td>
                                     <td>{{ $item->items->count() }} <small>Item</small></td>
-                                    <td>Rp. {{ number_format($item->total_harga) }}</td>
+                                    <td>Rp. {{ number_format($item->total_harga, 2, ',', '.') }}</td>
                                 </tr>
                             @endforeach
                         </tbody>

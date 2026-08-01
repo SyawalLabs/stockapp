@@ -18,6 +18,20 @@ class PenerimaanBarangController extends Controller
 
     public function store(Request $request)
     {
+        // Normalisasi harga_beli & sub_total pada item produk
+        if ($request->has('produk')) {
+            $produkNormalized = collect($request->produk)->map(function ($item) {
+                if (isset($item['harga_beli'])) {
+                    $item['harga_beli'] = $this->parseRupiah($item['harga_beli']);
+                }
+                if (isset($item['sub_total'])) {
+                    $item['sub_total'] = $this->parseRupiah($item['sub_total']);
+                }
+                return $item;
+            })->toArray();
+            $request->merge(['produk' => $produkNormalized]);
+        }
+
         $request->validate([
             'distributor'   => 'required',
             'nomor_faktur'  => 'required',
@@ -37,6 +51,15 @@ class PenerimaanBarangController extends Controller
         ]);
 
         $produk = $request->produk;
+
+        // Validasi quantity minimal 1 untuk setiap item
+        foreach ($produk as $item) {
+            if (intval($item['qty'] ?? 0) < 1) {
+                toast()->error('Quantity tidak boleh kurang dari 1');
+                return redirect()->back();
+            }
+        }
+
         foreach ($produk as $item) {
             ItemPenerimaanBarang::create([
                 'nomor_penerimaan' => $newData->nomor_penerimaan,

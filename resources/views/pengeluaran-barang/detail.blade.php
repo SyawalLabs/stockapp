@@ -8,9 +8,9 @@
         <div class="card-body">
             <p class="m-0">Tanggal : <strong>{{ $data->tanggal_transaksi }}</strong></p>
             <p class="m-0">Nama Petugas : <strong>{{ $data->nama_petugas }}</strong></p>
-            <p class="m-0">Jumlah Bayar : <strong>Rp. {{ number_format($data->bayar) }}</strong></p>
-            <p class="m-0">Kembalian : <strong>Rp. {{ number_format($data->kembalian) }}</strong></p>
-            <p class="m-0">Total Harga : <strong>Rp. {{ number_format($data->total_harga) }}</strong></p>
+            <p class="m-0">Jumlah Bayar : <strong>Rp. {{ number_format($data->bayar, 2, ',', '.') }}</strong></p>
+            <p class="m-0">Kembalian : <strong>Rp. {{ number_format($data->kembalian, 2, ',', '.') }}</strong></p>
+            <p class="m-0">Total Harga : <strong>Rp. {{ number_format($data->total_harga, 2, ',', '.') }}</strong></p>
             <table class="table table-sm table-bordered table-striped mt-3">
                 <thead>
                     <tr>
@@ -27,14 +27,14 @@
                             <td class="text-center" style="width:50px">{{ $index + 1 }}</td>
                             <td>{{ $item->nama_produk }}</td>
                             <td>{{ number_format($item->qty) }} pcs</td>
-                            <td>Rp. {{ number_format($item->harga) }}</td>
-                            <td>Rp. {{ number_format($item->sub_total) }}</td>
+                            <td>Rp. {{ number_format($item->harga, 2, ',', '.') }}</td>
+                            <td>Rp. {{ number_format($item->sub_total, 2, ',', '.') }}</td>
                         </tr>
                     @endforeach
                     <tr>
-                            <td colspan="4" class="text-bold text-right">Total Harga </td>
-                            <td class="text-bold">Rp.{{ number_format($data->total_harga) }}</td>
-                        </tr>
+                        <td colspan="4" class="text-bold text-right">Total Harga </td>
+                        <td class="text-bold">Rp.{{ number_format($data->total_harga, 2, ',', '.') }}</td>
+                    </tr>
                 </tbody>
             </table>
         </div>

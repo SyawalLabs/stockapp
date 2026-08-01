@@ -4,11 +4,11 @@
         @if ($id)
             <i class="fas fa-edit"></i>
         @else
-            Produk Baru
+            Barang Baru
         @endif
     </button>
 
-    
+
 
     {{-- Form Product Modal --}}
     <div class="modal fade" id="formProduct{{ $id ?? '' }}">
@@ -18,7 +18,7 @@
             <div class="modal-dialog">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h4 class="modal-title">{{ $id ? 'Form Edit Produk' : 'Form Produk Baru' }}</h4>
+                        <h4 class="modal-title">{{ $id ? 'Form Edit Barang' : 'Form Barang Baru' }}</h4>
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                             <span aria-hidden="true">&times;</span>
                         </button>
@@ -26,14 +26,14 @@
                     <div class="modal-body">
                         {{-- Nama Produk --}}
                         <div class="form-group my-1">
-                            <label for="">Nama Produk</label>
+                            <label for="">Nama Barang</label>
                             <input type="text" name="nama_produk" id="nama_produk" class="form-control"
                                 value="{{ $id ? $nama_produk : old('nama_produk') }}">
                         </div>
 
                         {{-- Kategori Produk --}}
                         <div class="form-group my-1">
-                            <label for="">Kategori Produk</label>
+                            <label for="">Kategori Barang</label>
                             <select name="kategori_id" id="kategori_id" class="form-control">
                                 <option value="">Pilih Kategori</option>
                                 @foreach ($kategori as $item)
@@ -47,15 +47,16 @@
                         {{-- Harga Jual --}}
                         <div class="form-group my-1">
                             <label for="">Harga Jual</label>
-                            <input type="number" name="harga_jual" id="harga_jual" class="form-control"
-                                value="{{ $id ? $harga_jual : old('harga_jual') }}">
+                            <input type="text" name="harga_jual" id="harga_jual" class="form-control rupiah-input"
+                                value="{{ $id ? $harga_jual : old('harga_jual') }}" placeholder="Rp. 0,00">
                         </div>
 
                         {{-- Harga Beli Pokok --}}
                         <div class="form-group my-1">
                             <label for="">Harga Beli Pokok</label>
-                            <input type="number" name="harga_beli_pokok" id="harga_beli_pokok" class="form-control"
-                                value="{{ $id ? $harga_beli_pokok : old('harga_beli_pokok') }}">
+                            <input type="text" name="harga_beli_pokok" id="harga_beli_pokok"
+                                class="form-control rupiah-input"
+                                value="{{ $id ? $harga_beli_pokok : old('harga_beli_pokok') }}" placeholder="Rp. 0,00">
                         </div>
 
                         {{-- Stok --}}

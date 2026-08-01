@@ -18,6 +18,14 @@ class ProductController extends Controller
     {
         $id = $request->id;
 
+        // Normalisasi nilai uang berformat Rupiah menjadi angka murni
+        if ($request->has('harga_jual')) {
+            $request->merge(['harga_jual' => $this->parseRupiah($request->harga_jual)]);
+        }
+        if ($request->has('harga_beli_pokok')) {
+            $request->merge(['harga_beli_pokok' => $this->parseRupiah($request->harga_beli_pokok)]);
+        }
+
         $request->validate(
             [
                 'nama_produk'      => 'required|unique:products,nama_produk,' . $id,
@@ -85,13 +93,15 @@ class ProductController extends Controller
         return response()->json($product);
     }
 
-    public function cekStok(){
+    public function cekStok()
+    {
         $id = request()->query('id');
         $stok = Product::find($id)->stok;
         return response()->json($stok);
     }
 
-    public function cekHarga(){
+    public function cekHarga()
+    {
         $id = request()->query('id');
         $harga = Product::find($id)->harga_jual;
         return response()->json($harga);

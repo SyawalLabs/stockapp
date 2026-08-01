@@ -25,12 +25,13 @@
                             <td>{{ $index + 1 }}</td>
                             <td>{{ $item->nomor_pengeluaran }}</td>
                             <td>{{ $item->tanggal_transaksi }}</td>
-                            <td>Rp. {{ number_format($item->total_harga) }}</td>
-                            <td>Rp. {{ number_format($item->bayar) }}</td>
-                            <td>Rp. {{ number_format($item->kembalian) }}</td>
+                            <td>Rp. {{ number_format($item->total_harga, 2, ',', '.') }}</td>
+                            <td>Rp. {{ number_format($item->bayar, 2, ',', '.') }}</td>
+                            <td>Rp. {{ number_format($item->kembalian, 2, ',', '.') }}</td>
                             <td>{{ ucwords($item->nama_petugas) }}</td>
                             <td>
-                                <a href="{{ route('laporan.pengeluaran-barang.detail-laporan', $item->nomor_pengeluaran) }}" class="btn btn-primary mx-1">
+                                <a href="{{ route('laporan.pengeluaran-barang.detail-laporan', $item->nomor_pengeluaran) }}"
+                                    class="btn btn-primary mx-1">
                                     <i class="fas fa-file-alt"></i>
                                 </a>
                             </td>
